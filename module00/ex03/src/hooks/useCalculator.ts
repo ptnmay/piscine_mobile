@@ -15,6 +15,12 @@ export function useCalculator() {
 		const isOperator = operators.includes(value);
 		const isNumber = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '00'].includes(value);
 
+		// Handle percentage.
+		if (value === '%') {
+			console.log('% [ Percentage is not supported yet ]');
+			return;
+		}
+
 		// AC: All Clear
 		if (value === 'AC') {
 			setExpression('');
@@ -50,19 +56,10 @@ export function useCalculator() {
 		}
 
 		// After calculation, continue with the answer
-		if (sum !== '' && (isOperator || value === '%')) {
+		if (sum !== '' && isOperator ) {
 			setExpression(ans + value);
 			setAns(ans + value);
 			setSum('');
-			return;
-		}
-
-		// Handle percentage
-		if (value === '%') {
-			if (expression === '' || operators.includes(lastCharacter)) return;
-
-			setExpression(expression + '%');
-			setAns(expression + '%');
 			return;
 		}
 
@@ -83,7 +80,6 @@ export function useCalculator() {
 			} else {
 				setExpression('');
 			}
-
 			return;
 		}
 
@@ -91,7 +87,7 @@ export function useCalculator() {
 		if (isOperator) {
 			if (expression === '') {
 				if (value !== '-') return;
-			} else if (operators.includes(lastCharacter) || lastCharacter === '%') {
+			} else if (operators.includes(lastCharacter)) {
 				return;
 			}
 		}
