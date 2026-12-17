@@ -31,6 +31,12 @@ export function useCalculator() {
 
 		// C: Delete the last character
 		if (value === 'C') {
+			if (ans.includes('e+') || (ans == "Error")) { // handle e+, E
+				setExpression('')
+				setSum('')
+				setAns('0')
+				return;
+			}
 			if (sum !== '') {
 				setExpression(ans.slice(0, -1));
 				setAns(ans.slice(0, -1) || '0');
