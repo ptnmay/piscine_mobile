@@ -16,7 +16,6 @@ export const styles = StyleSheet.create({
 		flexDirection: 'row',
 		justifyContent: 'space-around',
 		alignItems: 'center',
-		paddingVertical: 15,
 		backgroundColor: '#fff',
 		borderTopWidth: 1,
 		borderTopColor: '#e5e5e5',
@@ -26,17 +25,20 @@ export const styles = StyleSheet.create({
 		flex: 1,
 		alignItems: 'center',
 		justifyContent: 'center',
-		paddingVertical: 15,
+		paddingVertical: 10,
 		gap: 4,
 	},
 	//--------------------------------------------------
 
-	searchContianer: {
+	searchContainer: {
 		flexDirection: 'row',
 		alignItems: 'center',
 		paddingHorizontal: 20,
 		paddingVertical: 12,
 		gap: 10,
+		backgroundColor: '#fff',
+		borderBottomWidth: 1,
+		borderBottomColor: '#e5e5e5',
 	},
 	searchBar: {
 		flex: 1,
