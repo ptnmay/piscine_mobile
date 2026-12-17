@@ -1,86 +1,96 @@
-import { useState } from "react";
-import { Ionicons } from "@expo/vector-icons";
+import { useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { styles } from '../styles/WeatherAppStyles';
-import { View, Text, TextInput, Pressable } from "react-native";
+import { TabView } from 'react-native-tab-view'
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View, Text, Pressable, useWindowDimensions, TextInput } from 'react-native';
 
-export default function TopBar() {
-	const tabs = [
-		{ name: 'Currently', icon: 'partly-sunny-outline' },
-		{ name: 'Today', icon: 'today-outline' },
-		{ name: 'Weekly', icon: 'calendar-outline' },
-	] as const;
+const routes = [
+	{ key: 'currently', title: 'Currently' },
+	{ key: 'today', title: 'Today' },
+	{ key: 'weekly', title: 'Weekly' },
+];
 
-	const [activeTab, setActiveTab] = useState('Currently');
+function getTabIcon(key: string) {
+	if (key === 'currently')
+			return ('partly-sunny-outline');
+	else if (key === 'today')
+			return ('today-outline');
+	return ('calendar-outline')
+}
+
+export default function TopBar () {
+
+	const layout = useWindowDimensions();
+	const insets = useSafeAreaInsets();
+	const [index, setIndex] = useState(0);
 	const [location, setLocation] = useState('');
 	const [search, setSearch] = useState('');
 
-	const handleSearch = () => {
-		setSearch(location.trim());
-	};
+	const renderScene = ({ route }: { route: { title: string } }) => (
+		<View style={styles.pageContent}>
+			<Text>{route.title}</Text>
+			<Text>{search}</Text>
+		</View>
+	)
 
 	return (
 		<View style={styles.container}>
-			<View style={styles.searchContianer}>
+			<View style={[styles.searchContainer,
+						{paddingTop: insets.top + 12}]}>
 				<View style={styles.searchBar}>
-					<Ionicons
-						name="search-outline"
-						size={20}
-						color="#888"
-					/>
-
+					<Ionicons name='search-outline'
+							size ={20}
+							color="#888"/>
 					<TextInput
 						style={styles.searchInput}
-						placeholder="Search for city..."
+						placeholder='Search for city...'
 						placeholderTextColor="#888"
 						value={location}
 						onChangeText={setLocation}
-						onSubmitEditing={handleSearch}
-						returnKeyType="search"
+						onSubmitEditing={() => setSearch(location.trim())}
+						returnKeyType='search'
 					/>
 				</View>
-
 				<Pressable style={styles.locationButton}
-					onPress={handleSearch}>
-					<Ionicons
-						name="location-outline"
-						size={22}
-						color="#fff"
-					/>
+							onPress={() => setSearch('Geolocation')}>
+					<Ionicons name="locate-outline" size={22} color="#fff"/>
+
 				</Pressable>
 			</View>
 
-			{/* Page */}
-			<View style={styles.pageContent}>
-				<Text>{activeTab}</Text>
-				<Text>{search}</Text>
-			</View>
-
-			{/* Bottom Nav */}
-			<View style={styles.bottomNavigation}>
-					{tabs.map((tab) => {
-						let color = 'gray';
-
-						if (activeTab === tab.name) {
-							color = 'blue';
-						}
-						return (
-							<Pressable
-								key={tab.name}
-								onPress={() => setActiveTab(tab.name)}
-								style={styles.tabButton}
-							>
-								<Ionicons
-									name={tab.icon}
-									size={24}
-									color={color}
+			<TabView
+				navigationState={{ index, routes }}
+				renderScene={renderScene}
+				onIndexChange={setIndex}
+				initialLayout={{ width: layout.width}}
+				tabBarPosition='bottom'
+				renderTabBar={({ navigationState }) => (
+					<View style={[styles.bottomNavigation, { paddingBottom: insets.bottom }]}>
+						{navigationState.routes.map((route, i) => {
+							let color = 'gray';
+							if (index === i) {
+								color = 'blue';
+							}
+							return (
+								<Pressable
+										key={route.key}
+										onPress={() => setIndex(i)}
+										style={styles.tabButton}
+								>
+									<Ionicons
+										name={getTabIcon(route.key)}
+										size={24}
+										color={color}
 									/>
-								<Text style={{ color }}>
-									{tab.name}
-								</Text>
-							</Pressable>
-						)
-					})}
-			</View>
+									<Text style={{color}}>{route.title}</Text>
+								</Pressable>
+							)
+						})}
+
+					</View>
+				)}
+			/>
 		</View>
-	)
+	);
 }
